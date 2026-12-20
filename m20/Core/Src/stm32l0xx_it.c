@@ -150,7 +150,7 @@ void EXTI2_3_IRQHandler(void) {
 	/* USER CODE END EXTI2_3_IRQn 0 */
 	if (LL_EXTI_IsActiveFlag_0_31(LL_EXTI_LINE_2) != RESET) {
 		LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_2);
-/* USER CODE BEGIN LL_EXTI_LINE_2 */
+		/* USER CODE BEGIN LL_EXTI_LINE_2 */
 #if ADF_PPS_CORRECTION_ENABLE
 		bool in_tx = false;
 #if HORUS_ENABLE

@@ -221,7 +221,7 @@ uint8_t build_horus_binary_v3_packet(
 
 	// Need to check how this is allocated in memory. how much it uses.
 	// .. also does it get cleared?
-
+	/* clang-format off */
 	horusTelemetry asnMessage = {
 		.payloadCallsign = HORUS_V3_PAYLOAD_CALLSIGN,
 	    .sequenceNumber = PacketCount,
@@ -299,6 +299,7 @@ uint8_t build_horus_binary_v3_packet(
 	        .milliVolts = true
 		}
 	};
+	/* clang-format on */
 
 	// The encoder needs a data structure for the serialization
 	// Again - how much memory is allocated here?
@@ -685,9 +686,9 @@ int main(void) {
 	/* Infinite loop */
 	/* USER CODE BEGIN WHILE */
 	while (1) {
-/* USER CODE END WHILE */
+		/* USER CODE END WHILE */
 
-/* USER CODE BEGIN 3 */
+		/* USER CODE BEGIN 3 */
 #ifdef IWDG_ENABLE
 		LL_IWDG_ReloadCounter(IWDG);
 #endif
@@ -1265,10 +1266,10 @@ static void MX_GPIO_Init(void) {
 	LL_GPIO_ResetOutputPin(ADF_CE_GPIO_Port, ADF_CE_Pin);
 
 	/**/
-	LL_GPIO_SetOutputPin(NTC_475K_GPIO_Port, NTC_475K_Pin);
+	LL_GPIO_ResetOutputPin(NTC_36K_GPIO_Port, NTC_36K_Pin);
 
 	/**/
-	LL_GPIO_ResetOutputPin(NTC_36K_GPIO_Port, NTC_36K_Pin);
+	LL_GPIO_SetOutputPin(NTC_475K_GPIO_Port, NTC_475K_Pin);
 
 	/**/
 	LL_GPIO_SetOutputPin(NTC_12K_GPIO_Port, NTC_12K_Pin);
