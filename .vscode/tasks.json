@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build (Docker)",
+      "type": "shell",
+      "command": "docker run --rm -v \"$(pwd):/opt/m20\" m20:latest",
+      "options": { "cwd": "${workspaceFolder}/m20" },
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "Build -Og (Docker)",
+      "type": "shell",
+      "command": "docker run --rm -v \"$(pwd):/opt/m20\" m20:latest sh -c 'make clean && make -j OPT=-Og'",
+      "options": { "cwd": "${workspaceFolder}/m20" },
+      "group": "build",
+      "problemMatcher": "$gcc"
+    }
+  ]
+}

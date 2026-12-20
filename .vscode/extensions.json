@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "marus25.cortex-debug",
+    "mcu-debug.memory-view",
+    "mcu-debug.peripheral-viewer",
+    "ms-vscode.cpptools"
+  ]
+}
