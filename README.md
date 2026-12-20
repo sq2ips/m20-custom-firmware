@@ -499,19 +499,40 @@ The firmware can print debug information (and GPS data) over UART, no programmer
 Debug printing takes time and flash space, so turn the debug flags off (`0`) for a real flight.
 
 ## Debugging with a programmer in VS Code
-With an ST-Link connected (see [Connecting](#connecting)) you can run the firmware under a debugger in VS Code: breakpoints, stepping, variables, a memory view and peripheral registers (e.g. `USART1`, `LPUART1`, `NVIC`), read from the SVD file in `svd/`.
+With an ST-Link you can run the firmware under a debugger in VS Code: breakpoints, stepping, variables, a memory view and the registers of all peripherals (e.g. `USART1`, `LPUART1`, `NVIC`), read from the SVD file in `svd/`. The project already contains the configuration in `.vscode/` (`launch.json`, `tasks.json`, `extensions.json`), so open the repository root as the VS Code folder.
 
-1. Install the recommended extensions (VS Code suggests them after opening the project, see `.vscode/extensions.json`): [Cortex-Debug](https://marketplace.visualstudio.com/items?itemName=marus25.cortex-debug), Memory View, Peripheral Viewer. You also need `openocd` and `arm-none-eabi-gdb` in your `PATH`.
-2. Build the firmware (Docker: `Terminal -> Run Build Task`, or see [Building the firmware](#building-the-firmware)). The debug symbols are included by default (`DEBUG = 1` in the `Makefile`).
-3. Power the sonde (battery or a lab supply, the ST-Link alone does not power it) and connect the ST-Link.
-4. Press `F5` and select `Debug (OpenOCD)` (uses the existing build) or `Build + Debug (OpenOCD)` (builds first). The program halts at `main()`.
-5. Useful views:
-   - `Run and Debug` side bar: variables, watch, call stack,
-   - `XPERIPHERALS`: registers of the peripherals, refreshed on each halt,
-   - `XMEMORY` / `Cortex Live Watch`: raw memory (e.g. RAM at `0x20000000`, flash at `0x08000000`) and variables refreshed while the program runs.
+### Requirements
+- ST-Link V2 connected to the sonde as described in [Connecting](#connecting),
+- `openocd` and `arm-none-eabi-gdb` available in your `PATH`,
+- Docker with the `m20:latest` image, see [Building with Docker on Linux](#building-with-docker-on-linux) (the build tasks use it),
+- VS Code extensions: [Cortex-Debug](https://marketplace.visualstudio.com/items?itemName=marus25.cortex-debug), Memory View and Peripheral Viewer. VS Code suggests them after opening the project.
 
-Notes:
-- The default `-Os` optimization makes stepping jump around and shows `<optimized out>` for some variables. For a more readable session build with `Build -Og (Docker)` task (or `make OPT=-Og`). The code gets bigger, so with the default `config.h` it may not fit in 32 KB of flash (e.g. turn off `HORUS_ENABLE`).
-- The IWDG and WWDG watchdogs are stopped while the core is halted (set in `openocd/openocd_m20.cfg`), so the sonde will not reset during a breakpoint.
-- Most of the work is done in interrupts (`main_loop` runs in the TIM2 interrupt), so stopping at a breakpoint stops the radio and GPS handling too.
-- Do not run `make flash` or another OpenOCD instance while the debugger is connected.
+### Running the debugger
+1. **Power the sonde** (battery or a lab supply). The ST-Link does not power it.
+2. **Build**: `Cmd+Shift+B` (`Ctrl+Shift+B`) runs the `Build (Docker)` task. The result is `m20/build/m20.elf`.
+3. Open `Run and Debug` (`Cmd+Shift+D`), select `Build + Debug (OpenOCD)` (builds first) or `Debug (OpenOCD)` (uses the existing build) and press `F5`.
+4. Cortex-Debug starts OpenOCD, **flashes the ELF itself** (no separate flash step, do not run `make flash`) and halts at the start of `main()`.
+
+Controls: `F5` continue, `F10` step over, `F11` step into, `Shift+F5` stop. Click the left margin next to a line number to set a breakpoint.
+
+### Inspecting memory and registers
+The views below work only during a debug session, and memory can be read only when the core is halted.
+- **Variables, watch, call stack**: in the `Run and Debug` side bar.
+- **Memory**: panel `MEMORY` (bottom bar, next to `Terminal`). Press `+` and enter an address or a variable, for example `0x20000000` (RAM), `0x08000000` (flash) or `GpsRxBuffer`, plus a length. Use the refresh button after each halt.
+- **Peripheral registers**: side bar `XPERIPHERALS`, for example `USART1`, `LPUART1`, `TIM2`. Values refresh on every halt.
+- **Live Watch**: add a variable to `Cortex Live Watch` to see it change while the program runs.
+- **GDB commands**: type `-exec <command>` in the `Debug Console`, for example `-exec x/8wx 0xE000E400`.
+
+Example, interrupt priorities: STM32L0 implements only 2 priority bits, so there are 4 levels (0-3). In `XPERIPHERALS -> NVIC -> IPR0..IPR7` (or with the `x/8wx` command above) each byte can be only `0x00`, `0x40`, `0x80` or `0xC0`, because the priority is kept in the 2 highest bits. A value outside 0-3 given to `NVIC_SetPriority()` is silently truncated, e.g. 5 becomes 1.
+
+### Notes
+- The default `-Os` optimization makes stepping jump around and some variables show `<optimized out>`. The `Build -Og (Docker)` task (or `make OPT=-Og`) gives a more readable session, but the code is bigger and with the default `config.h` it does not fit in 32 KB of flash (e.g. disable `HORUS_ENABLE`).
+- The IWDG and WWDG watchdogs are stopped while the core is halted (set in `openocd/openocd_m20.cfg`), so the sonde does not reset at a breakpoint.
+- Most of the work is done in interrupts (`main_loop` runs in the TIM2 interrupt), so a breakpoint also stops the radio and GPS handling.
+- Do not run `make flash` or another OpenOCD at the same time as the debugger.
+
+### Troubleshooting
+- `Error: init mode failed` / `target voltage` / cannot connect: the sonde is not powered, or the ST-Link wires are wrong. Check the supply first.
+- Flash write protection errors: run `make protect` once (see [Flashing on Linux](#flashing-on-linux)).
+- The `MEMORY` and `XPERIPHERALS` views are empty or missing: the debug session is not running or the core is not halted.
+- Other problems: check the `Debug Console` and `OUTPUT -> Adapter Output` (OpenOCD log).
