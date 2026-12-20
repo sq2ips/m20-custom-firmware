@@ -673,12 +673,12 @@ int main(void) {
 
 	/* Interrupt priorites:
 	 * TIM21 - modulation timer: 0
-	 * TIM6 - LED timer: 0
 	 * TIM22 - Frequency correction timer: 0
 	 * EXTI2_3 - GPS PPS correction: 1
 	 * LPUART1 - GPS UART RX: 2
-	 * SysTick: 4
-	 * TIM2 - main loop: 5
+	 * TIM6 - LED timer: 2
+	 * SysTick: 3
+	 * TIM2 - main loop: 3
 	 */
 
 	/* USER CODE END 2 */
@@ -1109,7 +1109,7 @@ static void MX_TIM6_Init(void) {
 	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_TIM6);
 
 	/* TIM6 interrupt Init */
-	NVIC_SetPriority(TIM6_DAC_IRQn, 0);
+	NVIC_SetPriority(TIM6_DAC_IRQn, 2);
 	NVIC_EnableIRQ(TIM6_DAC_IRQn);
 
 	/* USER CODE BEGIN TIM6_Init 1 */
