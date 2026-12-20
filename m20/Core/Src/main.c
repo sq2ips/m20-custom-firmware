@@ -58,7 +58,7 @@ uint8_t GpsRxBuffer[GpsRxBuffer_SIZE];
 uint16_t GpsBufferCounter = 0;
 bool GpsBufferReady = false;
 GPS GpsData;
-uint8_t *gps_fix = &GpsData.Fix;
+uint8_t* gps_fix = &GpsData.Fix;
 
 #if GPS_WATCHDOG
 struct GpsWatchdogStruct {
@@ -382,8 +382,8 @@ void main_loop(void) {
 #if LED_MODE == 1
 	LL_GPIO_SetOutputPin(LED_GPIO_Port, LED_Pin);
 #elif LED_MODE == 2
-	if(LED_RE_EANBLE && GpsData.Fix>2 && GpsData.Alt < LED_DISABLE_ALT){
-		LL_TIM_EnableCounter(TIM6);	
+	if (LED_RE_EANBLE && GpsData.Fix > 2 && GpsData.Alt < LED_DISABLE_ALT) {
+		LL_TIM_EnableCounter(TIM6);
 		LL_TIM_EnableIT_UPDATE(TIM6);
 	}
 #endif
@@ -672,8 +672,8 @@ int main(void) {
 
 	/* Interrupt priorites:
 	 * TIM21 - modulation timer: 0
-	* TIM6 - LED timer: 0
-	* TIM22 - Frequency correction timer: 0
+	 * TIM6 - LED timer: 0
+	 * TIM22 - Frequency correction timer: 0
 	 * EXTI2_3 - GPS PPS correction: 1
 	 * LPUART1 - GPS UART RX: 2
 	 * SysTick: 4
@@ -1473,20 +1473,20 @@ void LED_Handler(void) {
 		LL_TIM_DisableCounter(TIM6);
 		LL_TIM_DisableIT_UPDATE(TIM6);
 	}
-	if(GpsData.Fix>0){
-		if(led_cnt>0){
-			if(led_cnt%2==0){
+	if (GpsData.Fix > 0) {
+		if (led_cnt > 0) {
+			if (led_cnt % 2 == 0) {
 				LL_GPIO_SetOutputPin(LED_GPIO_Port, LED_Pin);
-			}else{
+			} else {
 				LL_GPIO_ResetOutputPin(LED_GPIO_Port, LED_Pin);
 			}
 			led_cnt--;
-			if(led_cnt==0) led_wait = (LED_PERIOD*1000)/LED_TIMER_PERIOD;
-		}else if(led_wait > 0){
+			if (led_cnt == 0) led_wait = (LED_PERIOD * 1000) / LED_TIMER_PERIOD;
+		} else if (led_wait > 0) {
 			led_wait--;
-		}else{
-			led_cnt = GpsData.Fix*2;
-			if(led_cnt==3*2 && adf_clock != ADF_CLOCK) led_cnt+=2;
+		} else {
+			led_cnt = GpsData.Fix * 2;
+			if (led_cnt == 3 * 2 && adf_clock != ADF_CLOCK) led_cnt += 2;
 		}
 	}
 }

@@ -87,7 +87,7 @@ void adf_reset_config(void) {
 
 void adf_reset_register_zero(void) {
 	adf_config.r0.frequency_error_correction = ADF_FREQ_INITIAL_CORRECTION; // 11Bit Freq err corr 0b10011 - or whatever reason
-	                                                                // M20
+	                                                                        // M20
 	adf_config.r0.r_divider = 1;
 	adf_config.r0.crystal_doubler = ADF_OFF;
 	adf_config.r0.crystal_oscillator_disable = 1; // osclator disabled - we are getting clock from STM

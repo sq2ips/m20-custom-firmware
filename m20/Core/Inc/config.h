@@ -13,7 +13,7 @@
 
 const static float QRG_FSK4[] = {
     435100000};       // 4FSK transmitted frequencies array, switched in a loop, add new frequencies (in Hz) after a comma in braces. Commonly used
-                      // frequencies: https://github.com/projecthorus/horusdemodlib/wiki#commonly-used-frequencies
+	                  // frequencies: https://github.com/projecthorus/horusdemodlib/wiki#commonly-used-frequencies
 #define FSK4_POWER 30 // RF power setting for horus transmission values 0-63
 
 #define HORUS_V2_PAYLOAD_ID                                                                                                                          \
@@ -53,23 +53,25 @@ const static float QRG_AFSK[] = {
 #define APRS_COMMENT_TEXT "M20 radiosonde test" // Additional text in comment field
 
 // LED settings
-#define LED_MODE 2                 // 0 - disabled, 1 - flashes when prepairing tx data before transmit, 2 - GPS fix indication
-#define LED_TIMER_PERIOD 150       // time between LED lighting
-#define LED_PERIOD 10               // time between LED lighting
-#define LED_DISABLE_ALT 1500       // disable led when certain altitude is reached, 0 for always enable
-#define LED_RE_EANBLE 0		// re enable led after getting below certain altitude
+#define LED_MODE 2           // 0 - disabled, 1 - flashes when prepairing tx data before transmit, 2 - GPS fix indication
+#define LED_TIMER_PERIOD 150 // time between LED lighting
+#define LED_PERIOD 10        // time between LED lighting
+#define LED_DISABLE_ALT 1500 // disable led when certain altitude is reached, 0 for always enable
+#define LED_RE_EANBLE 0      // re enable led after getting below certain altitude
 
 // Radio settings
 #define RF_BOOST 1 // RF booster enabled for transmissions about 15dB gain, but more power consumed - normally should be ON(1).
 
-#define ADF_PPS_CORRECTION_ENABLE 0 // Enable radio module frequency correction based on 1 PPS signal from GPS module. Requires wiring the 1PPS pin of GPS module to PB2.
+#define ADF_PPS_CORRECTION_ENABLE                                                                                                                    \
+	0 // Enable radio module frequency correction based on 1 PPS signal from GPS module. Requires wiring the 1PPS pin of GPS module to PB2.
 #define ADF_PPS_CORRECTION_REQUIRE_FIX 1 // Require GPS lock for making GPS corrections
-#define ADF_PPS_DEFAULT_FALLBACK 0 // when fix is lost or max correction value is exceded fallback to the default static inital correction
-#define ADF_MAX_PPS_CORRECTION 5000 // Max correction bounds, ignores PPS data when it is exceded
-#define ADF_FREQ_INITIAL_CORRECTION 20 // initial correction of frequency from crystal inaccuracy in 244Hz steps. To be individually set for each sonde.
+#define ADF_PPS_DEFAULT_FALLBACK 0       // when fix is lost or max correction value is exceded fallback to the default static inital correction
+#define ADF_MAX_PPS_CORRECTION 5000      // Max correction bounds, ignores PPS data when it is exceded
+#define ADF_FREQ_INITIAL_CORRECTION                                                                                                                  \
+	20                        // initial correction of frequency from crystal inaccuracy in 244Hz steps. To be individually set for each sonde.
 #define ADF_FREQ_CORRECTION 4 // correction added after the GPS PPS fix
 
-#define ADF_FSK_DEVIATION 5    // Deviation parameter used in AFSK modem, don't change it without a reason, 5= about 5k5Hz, 10=11kHz
+#define ADF_FSK_DEVIATION 5 // Deviation parameter used in AFSK modem, don't change it without a reason, 5= about 5k5Hz, 10=11kHz
 
 // GPS configuration
 #define GPS_TYPE 1 // Type of GPS module: 1 - u-blox | 2 - XM1110

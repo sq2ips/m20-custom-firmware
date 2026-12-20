@@ -1657,7 +1657,7 @@ flag horusTelemetry_Decode(horusTelemetry* pVal, BitStream* pBitStrm, int* pErrC
 																						    0, 512);
 																						*pErrCode =
 																						    ret ? 0
-																						        : ERR_UPER_DECODE_TELEMETRY_VELOCITYHORIZONTALKILOMETERSPERHOUR;
+																							    : ERR_UPER_DECODE_TELEMETRY_VELOCITYHORIZONTALKILOMETERSPERHOUR;
 																					}
 																					if (ret) {
 																						/*Decode gnssSatellitesVisible */
@@ -1666,7 +1666,7 @@ flag horusTelemetry_Decode(horusTelemetry* pVal, BitStream* pBitStrm, int* pErrC
 																							    pBitStrm, (&(pVal->gnssSatellitesVisible)), 0, 31);
 																							*pErrCode =
 																							    ret ? 0
-																							        : ERR_UPER_DECODE_TELEMETRY_GNSSSATELLITESVISIBLE;
+																								    : ERR_UPER_DECODE_TELEMETRY_GNSSSATELLITESVISIBLE;
 																						}
 																						if (ret) {
 																							/*Decode ascentRateCentimetersPerSecond */
@@ -1677,7 +1677,7 @@ flag horusTelemetry_Decode(horusTelemetry* pVal, BitStream* pBitStrm, int* pErrC
 																								    32767);
 																								*pErrCode =
 																								    ret ? 0
-																								        : ERR_UPER_DECODE_TELEMETRY_ASCENTRATECENTIMETERSPERSECOND;
+																									    : ERR_UPER_DECODE_TELEMETRY_ASCENTRATECENTIMETERSPERSECOND;
 																							}
 																							if (ret) {
 																								/*Decode pressurehPa_x10 */
@@ -1688,7 +1688,7 @@ flag horusTelemetry_Decode(horusTelemetry* pVal, BitStream* pBitStrm, int* pErrC
 																									        12000);
 																									*pErrCode =
 																									    ret ? 0
-																									        : ERR_UPER_DECODE_TELEMETRY_PRESSUREHPA_X10;
+																										    : ERR_UPER_DECODE_TELEMETRY_PRESSUREHPA_X10;
 																								}
 																								if (ret) {
 																									/*Decode temperatureCelsius_x10 */
@@ -1707,7 +1707,7 @@ flag horusTelemetry_Decode(horusTelemetry* pVal, BitStream* pBitStrm, int* pErrC
 																											        100);
 																											*pErrCode =
 																											    ret ? 0
-																											        : ERR_UPER_DECODE_TELEMETRY_HUMIDITYPERCENTAGE;
+																												    : ERR_UPER_DECODE_TELEMETRY_HUMIDITYPERCENTAGE;
 																										}
 																										if (ret) {
 																											/*Decode milliVolts */
@@ -1724,7 +1724,7 @@ flag horusTelemetry_Decode(horusTelemetry* pVal, BitStream* pBitStrm, int* pErrC
 																													        pBitStrm, &nCount, 1, 8);
 																													*pErrCode =
 																													    ret ? 0
-																													        : ERR_UPER_DECODE_TELEMETRY_COUNTS;
+																														    : ERR_UPER_DECODE_TELEMETRY_COUNTS;
 																													pVal->counts.nCount =
 																													    (long)nCount;
 																													for (i1 = 0;
@@ -1736,10 +1736,10 @@ flag horusTelemetry_Decode(horusTelemetry* pVal, BitStream* pBitStrm, int* pErrC
 																														    BitStream_DecodeUnConstraintWholeNumber(
 																														        pBitStrm,
 																														        (&(pVal->counts
-																														               .arr[i1])));
+																																       .arr[i1])));
 																														*pErrCode =
 																														    ret ? 0
-																														        : ERR_UPER_DECODE_TELEMETRY_COUNTS_ELM;
+																															    : ERR_UPER_DECODE_TELEMETRY_COUNTS_ELM;
 																													}
 																												}
 																												if (ret) {
@@ -1759,7 +1759,7 @@ flag horusTelemetry_Decode(horusTelemetry* pVal, BitStream* pBitStrm, int* pErrC
 																															        0, 255);
 																															*pErrCode =
 																															    ret ? 0
-																															        : ERR_UPER_DECODE_TELEMETRY_CUSTOMDATA;
+																																    : ERR_UPER_DECODE_TELEMETRY_CUSTOMDATA;
 																															pVal->customData.nCount =
 																															    (long)nCount;
 																															ret =

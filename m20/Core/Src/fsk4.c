@@ -52,7 +52,7 @@ static void FSK4_write(char* buff, uint16_t address_2bit) {
 }
 
 void FSK4_timer_handler() { // called out by interrupt handling procedure in
-	                        // main
+                            // main
 
 	TIM21->CNT = 0;                                 // reset timer  - make sure to have it at the beginning of
 	                                                // procedure, otherwise there will be some delays.
@@ -95,5 +95,5 @@ void FSK4_start_TX(char* buff, uint8_t len) {
 	TIM21->CR1 |= TIM_CR1_CEN;   // enable timer again
 	TIM21->DIER |= TIM_DIER_UIE; // Enable the interrupt
 	                             // FSK4_timer_handler();         // force execution of procedure responsible for
-	//  interrupt handling
+	                             //  interrupt handling
 }

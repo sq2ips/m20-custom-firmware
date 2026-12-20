@@ -30,7 +30,7 @@ static uint8_t generate_ax25_frame(char* info_field, uint8_t info_field_size, ch
 	uint8_t pos = 0;
 	uint8_t d_pos = 0;
 
-	static_assert(sizeof(APRS_DESTINATION)-1<=6, "APRS destination can be 6 characters max!");
+	static_assert(sizeof(APRS_DESTINATION) - 1 <= 6, "APRS destination can be 6 characters max!");
 	for (; pos < 6; pos++) { // Destination adress
 		if (pos >= sizeof(APRS_DESTINATION) - 1) {
 			buff[pos] = APRS_SPACE_SYMBOL << 1;
@@ -39,7 +39,7 @@ static uint8_t generate_ax25_frame(char* info_field, uint8_t info_field_size, ch
 	}
 	buff[pos++] = (APRS_DESTINATION_SSID << 1) | 0b11100000; // Destination adress SSID
 
-	static_assert(sizeof(APRS_CALLSIGN)-1<=6, "APRS callsign can be 6 characters max!");
+	static_assert(sizeof(APRS_CALLSIGN) - 1 <= 6, "APRS callsign can be 6 characters max!");
 	d_pos = pos;
 	for (; pos - d_pos < 6; pos++) { // Source adress
 		if (pos - d_pos >= sizeof(APRS_CALLSIGN) - 1) {
@@ -49,7 +49,7 @@ static uint8_t generate_ax25_frame(char* info_field, uint8_t info_field_size, ch
 	}
 	buff[pos++] = (APRS_SSID << 1) | 0b11100000; // Source adress SSID
 
-	static_assert(sizeof(APRS_PATH)-1<=6, "APRS path can be 6 characters max!");
+	static_assert(sizeof(APRS_PATH) - 1 <= 6, "APRS path can be 6 characters max!");
 	d_pos = pos;
 	for (; pos - d_pos < 6; pos++) { // Path 1
 		if (pos - d_pos >= sizeof(APRS_PATH) - 1) {
@@ -122,7 +122,7 @@ static uint8_t int_to_string(int32_t num, char* buff, uint8_t digits, bool cut_z
 static uint8_t
 encode_comment_telemetry(APRSPacket Packet,
                          char* buff) { // Comment field telemetry
-	                                   // https://github.com/projecthorus/sondehub-aprs-gateway/blob/main/sondehub_aprs_gw/comment_telemetry.py#L242
+                                       // https://github.com/projecthorus/sondehub-aprs-gateway/blob/main/sondehub_aprs_gw/comment_telemetry.py#L242
 	uint8_t cnt = 0;
 
 	buff[cnt++] = 'C';                                             // Packet count
