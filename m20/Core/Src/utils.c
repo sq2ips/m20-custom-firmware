@@ -51,16 +51,16 @@ uint32_t convert_buffer_to_uint32(const uint8_t* buffer, const uint8_t size) {
 }
 
 // time difference in seconds, handles midnight crossing
-int16_t timeDifference(const uint32_t previousTime, const uint32_t currentTime) {
-	if (previousTime < currentTime) return (int16_t)(currentTime - previousTime);
+uint32_t timeDifference(const uint32_t previousTime, const uint32_t currentTime) {
+	if (previousTime < currentTime) return (uint32_t)(currentTime - previousTime);
 
-	return (int16_t)(24 * 60 * 60 - (previousTime - currentTime));
+	return (uint32_t)(24 * 60 * 60 - (previousTime - currentTime));
 }
 
 // ascent rate in cm/s
-int16_t calculateAscentRate(const uint16_t previousAlt, const uint16_t currentAlt, const uint32_t previousTime, const uint32_t currentTime) {
-	const int16_t altDiff = (int16_t)(currentAlt - previousAlt);
-	const int16_t timeDiff = timeDifference(previousTime, currentTime);
+int16_t calculateAscentRate(const uint32_t previousAlt, const uint32_t currentAlt, const uint32_t previousTime, const uint32_t currentTime) {
+	const int32_t altDiff = (int32_t)(currentAlt - previousAlt);
+	const uint32_t timeDiff = timeDifference(previousTime, currentTime);
 
 	return (int16_t)Round((float)altDiff / timeDiff);
 }
