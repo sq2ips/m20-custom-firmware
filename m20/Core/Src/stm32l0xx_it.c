@@ -30,6 +30,9 @@
 #if APRS_ENABLE
 #include "afsk.h"
 #endif
+#if ADF_PPS_CORRECTION_ENABLE
+#include "adf.h"
+#endif
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -139,15 +142,55 @@ void SysTick_Handler(void) {
 /******************************************************************************/
 
 /**
+ * @brief This function handles EXTI line 2 and line 3 interrupts.
+ */
+void EXTI2_3_IRQHandler(void) {
+	/* USER CODE BEGIN EXTI2_3_IRQn 0 */
+
+	/* USER CODE END EXTI2_3_IRQn 0 */
+	if (LL_EXTI_IsActiveFlag_0_31(LL_EXTI_LINE_2) != RESET) {
+		LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_2);
+		/* USER CODE BEGIN LL_EXTI_LINE_2 */
+		#if ADF_PPS_CORRECTION_ENABLE
+		bool in_tx = false;
+		#if HORUS_ENABLE
+		if (FSK4_Active) in_tx=true;
+		#endif
+		#if APRS_ENABLE
+		if (AFSK_Active) in_tx=true;
+		#endif
+		if(in_tx == false){
+			uint32_t cnt = (TIM22->CNT & 0xFFFF) | (TIM22_High<<16 & 0xFFFF0000);
+			TIM22_High=0;
+			TIM22->CNT = 0;
+			uint32_t fixed_clk = (2*(cnt))/3;
+			if(((int32_t)ADF_CLOCK-(int32_t)fixed_clk)<ADF_MAX_PPS_CORRECTION &&
+			((int32_t)fixed_clk-(int32_t)ADF_CLOCK)<ADF_MAX_PPS_CORRECTION &&
+			(!ADF_PPS_CORRECTION_REQUIRE_FIX || *gps_fix > 1)){
+				adf_clock = fixed_clk;
+				adf_set_frequency_error_correction(ADF_FREQ_CORRECTION);
+			}else if (ADF_PPS_DEFAULT_FALLBACK){
+				adf_clock = ADF_CLOCK;
+				adf_set_frequency_error_correction(ADF_FREQ_INITIAL_CORRECTION);
+			}
+			// Check if the fix is within reasonable bounds
+		}
+		#endif
+		/* USER CODE END LL_EXTI_LINE_2 */
+	}
+	/* USER CODE BEGIN EXTI2_3_IRQn 1 */
+
+	/* USER CODE END EXTI2_3_IRQn 1 */
+}
+
+/**
  * @brief This function handles TIM2 global interrupt.
  */
 void TIM2_IRQHandler(void) {
 	/* USER CODE BEGIN TIM2_IRQn 0 */
 	if (LL_TIM_IsActiveFlag_UPDATE(TIM2)) {
 		LL_TIM_ClearFlag_UPDATE(TIM2);
-#if HORUS_ENABLE
-		if (FSK4_Active) FSK4_timer_handler();
-#endif
+		main_loop();
 	}
 	/* USER CODE END TIM2_IRQn 0 */
 	/* USER CODE BEGIN TIM2_IRQn 1 */
@@ -179,6 +222,9 @@ void TIM21_IRQHandler(void) {
 	/* USER CODE BEGIN TIM21_IRQn 0 */
 	if (LL_TIM_IsActiveFlag_UPDATE(TIM21)) {
 		LL_TIM_ClearFlag_UPDATE(TIM21);
+#if HORUS_ENABLE
+		if (FSK4_Active) FSK4_timer_handler();
+#endif
 #if APRS_ENABLE
 		if (AFSK_Active) AFSK_timer_handler();
 #endif
@@ -196,7 +242,9 @@ void TIM22_IRQHandler(void) {
 	/* USER CODE BEGIN TIM22_IRQn 0 */
 	if (LL_TIM_IsActiveFlag_UPDATE(TIM22)) {
 		LL_TIM_ClearFlag_UPDATE(TIM22);
-		main_loop();
+		#if ADF_PPS_CORRECTION_ENABLE
+		TIM22_High++;
+		#endif
 	}
 	/* USER CODE END TIM22_IRQn 0 */
 	/* USER CODE BEGIN TIM22_IRQn 1 */

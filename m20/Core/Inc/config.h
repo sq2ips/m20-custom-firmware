@@ -14,11 +14,16 @@
 const static float QRG_FSK4[] = {
     435100000};       // 4FSK transmitted frequencies array, switched in a loop, add new frequencies (in Hz) after a comma in braces. Commonly used
                       // frequencies: https://github.com/projecthorus/horusdemodlib/wiki#commonly-used-frequencies
-#define FSK4_POWER 10 // RF power setting for horus transmission values 0-63
+#define FSK4_POWER 30 // RF power setting for horus transmission values 0-63
 
-#define HORUS_V2_PAYLOAD_ID 256 // Sonde payload ID 256 - for 4FSKTEST-V2, change this for real flight, refer to https://github.com/projecthorus/horusdemodlib/wiki#how-do-i-transmit-it
+#define HORUS_V2_PAYLOAD_ID                                                                                                                          \
+	256 // Sonde payload ID 256 - for 4FSKTEST-V2, change this for real flight, refer to
+	    // https://github.com/projecthorus/horusdemodlib/wiki#how-do-i-transmit-it
 
-#define HORUS_V3_PAYLOAD_CALLSIGN "4FSKTEST-V3" // Sonde payload callsing, 1 to 15 characters : a-z,A-Z,0-9,-, note that the longer it is, the longer the frame will be.
+#define HORUS_V3_PAYLOAD_CALLSIGN                                                                                                                    \
+	"4FSKTEST-V3" // Sonde payload callsing, 1 to 15 characters : a-z,A-Z,0-9,-, note that the longer it is, the longer the frame will be.
+
+#define FSK4_WAIT_TIME 0 // Time in ms of constant TX freq before actual modulation
 
 #define TX_PAUSE 500 // Delay between HORUS and APRS
 
@@ -26,8 +31,8 @@ const static float QRG_FSK4[] = {
 #define APRS_ENABLE 1
 
 const static float QRG_AFSK[] = {
-    435100000};       // AFSK transmitted frequencies array, switched in a loop, add new frequencies (in Hz) after a comma in braces.
-#define AFSK_POWER 10 // RF power setting AFSK transmission values 0-63
+    435100000};               // AFSK transmitted frequencies array, switched in a loop, add new frequencies (in Hz) after a comma in braces.
+#define AFSK_POWER FSK4_POWER // RF power setting AFSK transmission values 0-63
 
 #define APRS_CALLSIGN "NOCALL" // Sonde callsign, max 6 digits, change this for your callsign for real flight
 #define APRS_SSID 11           // Sonde SSID, 11 is "balloons, aircraft, spacecraft, etc", refer to https://www.aprs.org/aprs11/SSIDs.txt
@@ -38,6 +43,8 @@ const static float QRG_AFSK[] = {
 #define APRS_PATH "WIDE2" // Path, max 6 digits according to https://www.aprs.org/balloons.html
 #define APRS_PATH_SSID 1  // Path SSID
 
+#define APRS_TIMESTAMP 0 // Disable APRS timestanp sending by default, it has some werid issues on the map.
+
 #define APRS_SYMBOL "/O" // baloon symbol, all symbols: https://www.aprs.org/symbols.html, needs to be /O for showing on Sondehub
 
 #define APRS_COMMENT_TELEMETRY 1 // Telemetry in coment field
@@ -47,15 +54,21 @@ const static float QRG_AFSK[] = {
 
 // LED settings
 #define LED_MODE 2                 // 0 - disabled, 1 - flashes when prepairing tx data before transmit, 2 - GPS fix indication
-#define LED_PERIOD 5               // time between LED lighting
-#define LED_DISABLE_ALT 1000       // disable led when certain altitude is reached, 0 for always enable
-#define LED_MODE_2_BLINK_TIME 100  // single LED blink time in GPS fix mode
-#define LED_MODE_2_BLINK_PAUSE 200 // pause time between LED blinks in GPS fix mode
+#define LED_TIMER_PERIOD 150       // time between LED lighting
+#define LED_PERIOD 10               // time between LED lighting
+#define LED_DISABLE_ALT 1500       // disable led when certain altitude is reached, 0 for always enable
+#define LED_RE_EANBLE 0		// re enable led after getting below certain altitude
 
 // Radio settings
 #define RF_BOOST 1 // RF booster enabled for transmissions about 15dB gain, but more power consumed - normally should be ON(1).
 
-#define ADF_FREQ_CORRECTION 19 // correction of frequency from crystal inaccuracy in 244Hz steps. To be individually set for each sonde.
+#define ADF_PPS_CORRECTION_ENABLE 0 // Enable radio module frequency correction based on 1 PPS signal from GPS module. Requires wiring the 1PPS pin of GPS module to PB2.
+#define ADF_PPS_CORRECTION_REQUIRE_FIX 1 // Require GPS lock for making GPS corrections
+#define ADF_PPS_DEFAULT_FALLBACK 0 // when fix is lost or max correction value is exceded fallback to the default static inital correction
+#define ADF_MAX_PPS_CORRECTION 5000 // Max correction bounds, ignores PPS data when it is exceded
+#define ADF_FREQ_INITIAL_CORRECTION 20 // initial correction of frequency from crystal inaccuracy in 244Hz steps. To be individually set for each sonde.
+#define ADF_FREQ_CORRECTION 4 // correction added after the GPS PPS fix
+
 #define ADF_FSK_DEVIATION 5    // Deviation parameter used in AFSK modem, don't change it without a reason, 5= about 5k5Hz, 10=11kHz
 
 // GPS configuration
