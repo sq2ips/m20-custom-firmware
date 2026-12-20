@@ -508,10 +508,9 @@ With an ST-Link you can run the firmware under a debugger in VS Code: breakpoint
 - VS Code extensions: [Cortex-Debug](https://marketplace.visualstudio.com/items?itemName=marus25.cortex-debug), Memory View and Peripheral Viewer. VS Code suggests them after opening the project.
 
 ### Running the debugger
-1. **Power the sonde** (battery or a lab supply). The ST-Link does not power it.
-2. **Build**: `Cmd+Shift+B` (`Ctrl+Shift+B`) runs the `Build (Docker)` task. The result is `m20/build/m20.elf`.
-3. Open `Run and Debug` (`Cmd+Shift+D`), select `Build + Debug (OpenOCD)` (builds first) or `Debug (OpenOCD)` (uses the existing build) and press `F5`.
-4. Cortex-Debug starts OpenOCD, **flashes the ELF itself** (no separate flash step, do not run `make flash`) and halts at the start of `main()`.
+1. **Build**: `Cmd+Shift+B` (`Ctrl+Shift+B`) runs the `Build (Docker)` task. The result is `m20/build/m20.elf`.
+2. Open `Run and Debug` (`Cmd+Shift+D`), select `Build + Debug (OpenOCD)` (builds first) or `Debug (OpenOCD)` (uses the existing build) and press `F5`.
+3. Cortex-Debug starts OpenOCD, **flashes the ELF itself** (no separate flash step, do not run `make flash`) and halts at the start of `main()`.
 
 Controls: `F5` continue, `F10` step over, `F11` step into, `Shift+F5` stop. Click the left margin next to a line number to set a breakpoint.
 
@@ -523,8 +522,6 @@ The views below work only during a debug session, and memory can be read only wh
 - **Live Watch**: add a variable to `Cortex Live Watch` to see it change while the program runs.
 - **GDB commands**: type `-exec <command>` in the `Debug Console`, for example `-exec x/8wx 0xE000E400`.
 
-Example, interrupt priorities: STM32L0 implements only 2 priority bits, so there are 4 levels (0-3). In `XPERIPHERALS -> NVIC -> IPR0..IPR7` (or with the `x/8wx` command above) each byte can be only `0x00`, `0x40`, `0x80` or `0xC0`, because the priority is kept in the 2 highest bits. A value outside 0-3 given to `NVIC_SetPriority()` is silently truncated, e.g. 5 becomes 1.
-
 ### Notes
 - The default `-Os` optimization makes stepping jump around and some variables show `<optimized out>`. The `Build -Og (Docker)` task (or `make OPT=-Og`) gives a more readable session, but the code is bigger and with the default `config.h` it does not fit in 32 KB of flash (e.g. disable `HORUS_ENABLE`).
 - The IWDG and WWDG watchdogs are stopped while the core is halted (set in `openocd/openocd_m20.cfg`), so the sonde does not reset at a breakpoint.
@@ -532,7 +529,7 @@ Example, interrupt priorities: STM32L0 implements only 2 priority bits, so there
 - Do not run `make flash` or another OpenOCD at the same time as the debugger.
 
 ### Troubleshooting
-- `Error: init mode failed` / `target voltage` / cannot connect: the sonde is not powered, or the ST-Link wires are wrong. Check the supply first.
+- `Error: init mode failed` / `target voltage` / cannot connect: the ST-Link wires are wrong or the sonde is not powered.
 - Flash write protection errors: run `make protect` once (see [Flashing on Linux](#flashing-on-linux)).
 - The `MEMORY` and `XPERIPHERALS` views are empty or missing: the debug session is not running or the core is not halted.
 - Other problems: check the `Debug Console` and `OUTPUT -> Adapter Output` (OpenOCD log).
