@@ -582,7 +582,7 @@ int main(void) {
 	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
 
 	/* SysTick_IRQn interrupt configuration */
-	NVIC_SetPriority(SysTick_IRQn, 4);
+	NVIC_SetPriority(SysTick_IRQn, 3);
 
 	/* USER CODE BEGIN Init */
 
@@ -1073,7 +1073,7 @@ static void MX_TIM2_Init(void) {
 	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_TIM2);
 
 	/* TIM2 interrupt Init */
-	NVIC_SetPriority(TIM2_IRQn, 5);
+	NVIC_SetPriority(TIM2_IRQn, 3);
 	NVIC_EnableIRQ(TIM2_IRQn);
 
 	/* USER CODE BEGIN TIM2_Init 1 */
