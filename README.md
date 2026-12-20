@@ -497,3 +497,21 @@ The firmware can print debug information (and GPS data) over UART, no programmer
    On macOS the port is called `/dev/cu.usbserial-*`, on Windows use a COM port, for example with PuTTY.
 
 Debug printing takes time and flash space, so turn the debug flags off (`0`) for a real flight.
+
+## Debugging with a programmer in VS Code
+With an ST-Link connected (see [Connecting](#connecting)) you can run the firmware under a debugger in VS Code: breakpoints, stepping, variables, a memory view and peripheral registers (e.g. `USART1`, `LPUART1`, `NVIC`), read from the SVD file in `svd/`.
+
+1. Install the recommended extensions (VS Code suggests them after opening the project, see `.vscode/extensions.json`): [Cortex-Debug](https://marketplace.visualstudio.com/items?itemName=marus25.cortex-debug), Memory View, Peripheral Viewer. You also need `openocd` and `arm-none-eabi-gdb` in your `PATH`.
+2. Build the firmware (Docker: `Terminal -> Run Build Task`, or see [Building the firmware](#building-the-firmware)). The debug symbols are included by default (`DEBUG = 1` in the `Makefile`).
+3. Power the sonde (battery or a lab supply, the ST-Link alone does not power it) and connect the ST-Link.
+4. Press `F5` and select `Debug (OpenOCD)` (uses the existing build) or `Build + Debug (OpenOCD)` (builds first). The program halts at `main()`.
+5. Useful views:
+   - `Run and Debug` side bar: variables, watch, call stack,
+   - `XPERIPHERALS`: registers of the peripherals, refreshed on each halt,
+   - `XMEMORY` / `Cortex Live Watch`: raw memory (e.g. RAM at `0x20000000`, flash at `0x08000000`) and variables refreshed while the program runs.
+
+Notes:
+- The default `-Os` optimization makes stepping jump around and shows `<optimized out>` for some variables. For a more readable session build with `Build -Og (Docker)` task (or `make OPT=-Og`). The code gets bigger, so with the default `config.h` it may not fit in 32 KB of flash (e.g. turn off `HORUS_ENABLE`).
+- The IWDG and WWDG watchdogs are stopped while the core is halted (set in `openocd/openocd_m20.cfg`), so the sonde will not reset during a breakpoint.
+- Most of the work is done in interrupts (`main_loop` runs in the TIM2 interrupt), so stopping at a breakpoint stops the radio and GPS handling too.
+- Do not run `make flash` or another OpenOCD instance while the debugger is connected.
