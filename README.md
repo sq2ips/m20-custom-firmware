@@ -3,6 +3,7 @@ The goal of this project is to reverse engineer the [Meteomodem M20](https://www
 
 # Code
 The code is writen in C using STM32CubeMX (not to be confused with STM32CubeIDE) generated project and Low Layer (LL) libraries, compiled using arm-none-eabi toolchain (version 15.1.0 is used). Now it fits into the original STM32L051R6T6 chip.
+Documentation of the microcontroller (datasheet, reference manual, errata) can be found on the [STM32L051R6 page at st.com](https://www.st.com/en/microcontrollers-microprocessors/stm32l051r6.html).
 Building and flashing instructions are placed further in this file.
 
 # Stage
