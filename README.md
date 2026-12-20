@@ -471,4 +471,29 @@ After it finishes your sonde should now work with the new firmware.
 ## Flashing on Windows with ST-Link utility
 Fisrt [download the utility](https://www.st.com/en/development-tools/stsw-link004.html#get-software), extract, install and run it. Connect to the ST-Link and open the binary compiled file with .bin extension. Then go to Target -> Flash & Verify, check that the adress is set to 0x80000000 and the flash.
 
-# Debuging (TODO)
+# Debugging
+## Debug output over UART
+The firmware can print debug information (and GPS data) over UART, no programmer is needed for this, only a USB-UART converter (3.3 V logic level).
+
+1. Enable debug flags in `m20/Core/Inc/config.h` (at the bottom of the file), see [Configuration](#configuration):
+   - `DEBUG` - general debug info,
+   - `GPS_DEBUG` - parsed GPS data,
+   - `GPS_RAW_DEBUG` - raw GPS frames.
+2. Build and flash the firmware.
+3. Connect the converter to the two UART pins on the sonde board. They are in the vertical row of pins on the left side of the board, slightly above the horizontal programmer pins from the [pinout photo](#connecting), where they are marked with arrows as `UART GND` and `UART TX`. Count the pins from the top of this row:
+
+   | Pin | Function | Converter |
+   |-----|----------|-----------|
+   | 1 | GND | GND |
+   | 3 | TX (MCU pin PA9, USART1) | RX |
+
+   Only these two wires are needed. The sonde only transmits on this UART (RX is not enabled), and the debug UART is separate from the GPS UART.
+4. Open a serial terminal on the converter port with **115200 baud, 8N1**, for example:
+   ```
+   tio -b 115200 /dev/ttyUSB0
+   picocom -b 115200 /dev/ttyUSB0
+   screen /dev/ttyUSB0 115200
+   ```
+   On macOS the port is called `/dev/cu.usbserial-*`, on Windows use a COM port, for example with PuTTY.
+
+Debug printing takes time and flash space, so turn the debug flags off (`0`) for a real flight.
