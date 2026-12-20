@@ -12,8 +12,8 @@
 float Log(float x);
 int32_t Round(float number);
 uint32_t convert_buffer_to_uint32(const uint8_t* buffer, uint8_t size);
-int16_t timeDifference(uint32_t previousTime, uint32_t currentTime);
-int16_t calculateAscentRate(uint16_t previousAlt, uint16_t currentAlt, uint32_t previousTime, uint32_t currentTime);
+uint32_t timeDifference(uint32_t previousTime, uint32_t currentTime);
+int16_t calculateAscentRate(uint32_t previousAlt, uint32_t currentAlt, uint32_t previousTime, uint32_t currentTime);
 long long Floor(double num);
 uint16_t crc16(char* string, uint8_t len);
 void* Memset(void* dest, int val, size_t len);
