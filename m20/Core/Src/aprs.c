@@ -57,7 +57,7 @@ static uint8_t generate_ax25_frame(char* info_field, uint8_t info_field_size, ch
 		} else
 			buff[pos] = APRS_PATH[pos - d_pos] << 1;
 	}
-	buff[pos++] = (APRS_PATH_SSID << 1) | 0b11100001; // Path SSID (1 at end as last adress)
+	buff[pos++] = (APRS_PATH_SSID << 1) | 0b01100001; // Path SSID (1 at end as last adress)
 
 	buff[pos++] = APRS_CONTROL_FIELD; // Control field
 	buff[pos++] = APRS_PROTOCOL_ID;   // Protocol ID
