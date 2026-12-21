@@ -145,9 +145,6 @@ void build_aprs_packet(void);
 #endif
 void main_loop(void);
 void DelayWithIWDG(uint16_t time);
-#if GPS_TYPE == 1
-void GpsAirborne(void);
-#endif
 
 #if DEBUG
 #ifdef __GNUC__
@@ -582,7 +579,7 @@ int main(void) {
 	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
 
 	/* SysTick_IRQn interrupt configuration */
-	NVIC_SetPriority(SysTick_IRQn, 4);
+	NVIC_SetPriority(SysTick_IRQn, 3);
 
 	/* USER CODE BEGIN Init */
 
@@ -649,7 +646,6 @@ int main(void) {
 	// u-blox change mode to airborne
 	DelayWithIWDG(2000); // Wait for full GPS start
 	GpsAirborne();       // Send a command to GPS module to change to airborne mode.
-	DelayWithIWDG(100);
 #endif
 
 	// LED timer
@@ -673,12 +669,12 @@ int main(void) {
 
 	/* Interrupt priorites:
 	 * TIM21 - modulation timer: 0
-	 * TIM6 - LED timer: 0
 	 * TIM22 - Frequency correction timer: 0
 	 * EXTI2_3 - GPS PPS correction: 1
 	 * LPUART1 - GPS UART RX: 2
-	 * SysTick: 4
-	 * TIM2 - main loop: 5
+	 * TIM6 - LED timer: 2
+	 * SysTick: 3
+	 * TIM2 - main loop: 3
 	 */
 
 	/* USER CODE END 2 */
@@ -1073,7 +1069,7 @@ static void MX_TIM2_Init(void) {
 	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_TIM2);
 
 	/* TIM2 interrupt Init */
-	NVIC_SetPriority(TIM2_IRQn, 5);
+	NVIC_SetPriority(TIM2_IRQn, 3);
 	NVIC_EnableIRQ(TIM2_IRQn);
 
 	/* USER CODE BEGIN TIM2_Init 1 */
@@ -1109,7 +1105,7 @@ static void MX_TIM6_Init(void) {
 	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_TIM6);
 
 	/* TIM6 interrupt Init */
-	NVIC_SetPriority(TIM6_DAC_IRQn, 0);
+	NVIC_SetPriority(TIM6_DAC_IRQn, 2);
 	NVIC_EnableIRQ(TIM6_DAC_IRQn);
 
 	/* USER CODE BEGIN TIM6_Init 1 */
@@ -1500,22 +1496,6 @@ void DelayWithIWDG(uint16_t time) {
 		LL_mDelay(10);
 	}
 }
-#if GPS_TYPE == 1
-void GpsAirborne(void) {
-	LL_LPUART_DisableIT_RXNE(LPUART1); // disable UART RX interrupt to not occure while mode change
-	for (uint8_t ih = 0; ih < 2; ih++) {
-		for (uint8_t ig = 0; ig < 44; ig++) {
-			while (!LL_LPUART_IsActiveFlag_TXE(LPUART1)) {
-			}
-			LL_LPUART_TransmitData8(LPUART1, GPS_airborne[ig]);
-		}
-		while (!LL_LPUART_IsActiveFlag_TC(LPUART1)) {
-		}
-		if (ih == 0) DelayWithIWDG(900);
-	}
-	LL_LPUART_EnableIT_RXNE(LPUART1); // reenable UART RX interrupt
-}
-#endif
 /* USER CODE END 4 */
 
 /**
