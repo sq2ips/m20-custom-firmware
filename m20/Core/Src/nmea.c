@@ -13,6 +13,48 @@
 #include <stdio.h>
 #endif
 
+#define UBX_REPLY_LEN 10
+#define GPS_ACK_TIMEOUT_MS 1000
+#define GPS_ACK_RETRIES 3
+
+// UBX-CFG-NAV5, dynamic model: airborne <2g
+static const uint8_t GPS_airborne[44] = {0xB5, 0x62, 0x06, 0x24, 0x24, 0x00, 0x01, 0x00, 0x07, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x56, 0xD6};
+// UBX-ACK-ACK and UBX-ACK-NAK replies to CFG-NAV5
+static const uint8_t UBX_ACK_NAV5[UBX_REPLY_LEN] = {0xB5, 0x62, 0x05, 0x01, 0x02, 0x00, 0x06, 0x24, 0x32, 0x5B};
+static const uint8_t UBX_NAK_NAV5[UBX_REPLY_LEN] = {0xB5, 0x62, 0x05, 0x00, 0x02, 0x00, 0x06, 0x24, 0x31, 0x56};
+
+#if GPS_DEBUG
+#define UBX_FRAME_MAX 24 // VALGET reply with one key: 6 header + 4 + 4 key + up to 8 value + 2 checksum
+
+typedef struct {
+	uint32_t key;
+	const char* name;
+} UbxKey;
+
+// Settings printed after the module configuration.
+// Key IDs and values: u-blox M10 SPG 5.10 Interface Description (UBX-21035062), chapter "Configuration interface".
+// Bits 30..28 of a key ID give the value size: 1 = 1 bit, 2 = 1 byte, 3 = 2 bytes, 4 = 4 bytes, 5 = 8 bytes
+static const UbxKey GPS_config_keys[] = {
+    // Dynamic platform model: 0 = portable, 2 = stationary, 3 = pedestrian, 4 = automotive, 5 = sea,
+    // 6 = airborne <1g, 7 = airborne <2g, 8 = airborne <4g
+    {0x20110021, "NAVSPG-DYNMODEL"},
+    // Position fix mode: 1 = 2D only, 2 = 3D only, 3 = auto 2D/3D
+    {0x20110011, "NAVSPG-FIXMODE"},
+    // Time between GNSS measurements in ms: 1000 = 1 Hz, minimum 25
+    {0x30210001, "RATE-MEAS [ms]"},
+    // Baud rate of the module UART1 port, has to match the LPUART1 setting
+    {0x40520001, "UART1-BAUDRATE"},
+    // UBX protocol output on UART1: 0 = disabled, 1 = enabled
+    {0x10740001, "UART1OUTPROT-UBX"},
+    // NMEA protocol output on UART1: 0 = disabled, 1 = enabled
+    {0x10740002, "UART1OUTPROT-NMEA"},
+    // Output rate of UBX-NAV-PVT on UART1: 0 = not sent, N = once every N navigation solutions
+    {0x20910007, "MSGOUT-NAV-PVT-UART1"},
+};
+#endif
+
 static char data[DATA_SIZE][SENTENCE_SIZE];
 
 static uint8_t correct = 0;
@@ -300,4 +342,186 @@ void ParseNMEA(GPS* GpsData, uint8_t* buffer) {
 			}
 		}
 	}
+}
+
+// Returns true when the whole pattern has been received
+static bool UbxMatch(const uint8_t* pattern, uint8_t* pos, uint8_t byte) {
+	if (byte == pattern[*pos]) {
+		(*pos)++;
+	} else {
+		*pos = (byte == pattern[0]) ? 1 : 0;
+	}
+	if (*pos < UBX_REPLY_LEN) return false;
+	*pos = 0;
+	return true;
+}
+
+static void GpsSend(const uint8_t* msg, uint8_t len) {
+	for (uint8_t i = 0; i < len; i++) {
+		while (!LL_LPUART_IsActiveFlag_TXE(LPUART1)) {
+		}
+		LL_LPUART_TransmitData8(LPUART1, msg[i]);
+	}
+	while (!LL_LPUART_IsActiveFlag_TC(LPUART1)) {
+	}
+}
+
+// Polls for the reply, RX interrupt has to be disabled
+static bool GpsWaitAck(void) {
+	uint8_t ackPos = 0;
+	uint8_t nakPos = 0;
+	uint16_t elapsed = 0;
+#if GPS_DEBUG
+	// only count here, printing inside the loop would cause lost bytes
+	uint16_t rxCount = 0;
+	uint16_t oreCount = 0;
+#endif
+
+	// drop stale data
+	LL_LPUART_RequestRxDataFlush(LPUART1);
+	LL_LPUART_ClearFlag_ORE(LPUART1);
+	(void)LL_SYSTICK_IsActiveCounterFlag(); // clear 1 ms flag
+
+	while (elapsed < GPS_ACK_TIMEOUT_MS) {
+#ifdef IWDG_ENABLE
+		LL_IWDG_ReloadCounter(IWDG);
+#endif
+		if (LL_SYSTICK_IsActiveCounterFlag()) elapsed++;
+		if (LL_LPUART_IsActiveFlag_ORE(LPUART1)) {
+			LL_LPUART_ClearFlag_ORE(LPUART1);
+#if GPS_DEBUG
+			oreCount++;
+#endif
+		}
+		if (LL_LPUART_IsActiveFlag_RXNE(LPUART1)) {
+			uint8_t byte = LL_LPUART_ReceiveData8(LPUART1);
+#if GPS_DEBUG
+			rxCount++;
+#endif
+			if (UbxMatch(UBX_ACK_NAV5, &ackPos, byte)) {
+#if GPS_DEBUG
+				printf("GPS ACK after %u ms, rx %u, ore %u\r\n", elapsed, rxCount, oreCount);
+#endif
+				return true;
+			}
+			if (UbxMatch(UBX_NAK_NAV5, &nakPos, byte)) {
+#if GPS_DEBUG
+				printf("GPS NAK after %u ms, rx %u, ore %u\r\n", elapsed, rxCount, oreCount);
+#endif
+				return false;
+			}
+		}
+	}
+#if GPS_DEBUG
+	printf("GPS ACK timeout, rx %u, ore %u\r\n", rxCount, oreCount);
+#endif
+	return false;
+}
+
+#if GPS_DEBUG
+static void UbxChecksum(const uint8_t* frame, uint8_t len, uint8_t* ckA, uint8_t* ckB) {
+	*ckA = 0;
+	*ckB = 0;
+	for (uint8_t i = 2; i < len - 2; i++) { // without sync bytes and checksum
+		*ckA += frame[i];
+		*ckB += *ckA;
+	}
+}
+
+// Collects a UBX frame byte by byte, returns true when a frame with correct checksum is complete
+static bool UbxCollect(uint8_t* frame, uint8_t* pos, uint8_t byte) {
+	if ((*pos == 0 && byte != 0xB5) || (*pos == 1 && byte != 0x62)) {
+		*pos = (byte == 0xB5) ? 1 : 0;
+		return false;
+	}
+	frame[(*pos)++] = byte;
+	if (*pos < 6) return false;
+
+	uint16_t len = (uint16_t)(frame[4] | (frame[5] << 8)) + 8;
+	if (len > UBX_FRAME_MAX) {
+		*pos = 0;
+		return false;
+	}
+	if (*pos < len) return false;
+	*pos = 0;
+
+	uint8_t ckA, ckB;
+	UbxChecksum(frame, len, &ckA, &ckB);
+	return ckA == frame[len - 2] && ckB == frame[len - 1];
+}
+
+// UBX-CFG-VALGET of a single key from RAM layer (current settings), RX interrupt has to be disabled
+static bool GpsReadKey(uint32_t key, uint32_t* value) {
+	uint8_t request[] = {0xB5, 0x62, 0x06, 0x8B, 0x08, 0x00, // header, payload length
+	                     0x00, 0x00, 0x00, 0x00,             // version, layer RAM, position
+	                     (uint8_t)key, (uint8_t)(key >> 8), (uint8_t)(key >> 16), (uint8_t)(key >> 24), 0x00, 0x00};
+	UbxChecksum(request, sizeof(request), &request[sizeof(request) - 2], &request[sizeof(request) - 1]);
+	GpsSend(request, sizeof(request));
+
+	uint8_t frame[UBX_FRAME_MAX];
+	uint8_t pos = 0;
+	uint16_t elapsed = 0;
+
+	LL_LPUART_RequestRxDataFlush(LPUART1);
+	LL_LPUART_ClearFlag_ORE(LPUART1);
+	(void)LL_SYSTICK_IsActiveCounterFlag(); // clear 1 ms flag
+
+	while (elapsed < GPS_ACK_TIMEOUT_MS) {
+#ifdef IWDG_ENABLE
+		LL_IWDG_ReloadCounter(IWDG);
+#endif
+		if (LL_SYSTICK_IsActiveCounterFlag()) elapsed++;
+		if (LL_LPUART_IsActiveFlag_ORE(LPUART1)) LL_LPUART_ClearFlag_ORE(LPUART1);
+		if (!LL_LPUART_IsActiveFlag_RXNE(LPUART1)) continue;
+		if (!UbxCollect(frame, &pos, LL_LPUART_ReceiveData8(LPUART1))) continue;
+
+		uint8_t len = frame[4];
+		if (frame[2] == 0x05 && frame[3] == 0x00 && frame[6] == 0x06 && frame[7] == 0x8B) return false; // NAK
+		if (frame[2] != 0x06 || frame[3] != 0x8B || len <= 8) continue;
+		// payload: version, layer, position, key, value (little endian)
+		uint32_t rxKey = frame[10] | ((uint32_t)frame[11] << 8) | ((uint32_t)frame[12] << 16) | ((uint32_t)frame[13] << 24);
+		if (rxKey != key) continue;
+
+		*value = 0;
+		for (uint8_t i = 0; i < len - 8 && i < 4; i++) {
+			*value |= (uint32_t)frame[14 + i] << (8 * i);
+		}
+		return true;
+	}
+	return false; // timeout
+}
+
+static void GpsPrintConfig(void) {
+	for (uint8_t i = 0; i < sizeof(GPS_config_keys) / sizeof(GPS_config_keys[0]); i++) {
+		uint32_t value;
+		if (GpsReadKey(GPS_config_keys[i].key, &value)) {
+			printf("GPS CFG %s = %lu\r\n", GPS_config_keys[i].name, (unsigned long)value);
+		} else {
+			printf("GPS CFG %s: no data\r\n", GPS_config_keys[i].name);
+		}
+	}
+}
+#endif
+
+bool GpsAirborne(void) {
+	bool ok = false;
+	LL_LPUART_DisableIT_RXNE(LPUART1); // reply is read by polling
+
+	for (uint8_t attempt = 0; attempt < GPS_ACK_RETRIES && !ok; attempt++) {
+#if GPS_DEBUG
+		printf("GPS airborne, attempt %u\r\n", attempt + 1);
+#endif
+		GpsSend(GPS_airborne, sizeof(GPS_airborne));
+		ok = GpsWaitAck();
+	}
+
+#if GPS_DEBUG
+	printf("GPS airborne %s\r\n", ok ? "OK" : "FAILED");
+	if (ok) GpsPrintConfig();
+#endif
+	// drop data received while the interrupt was disabled
+	LL_LPUART_RequestRxDataFlush(LPUART1);
+	LL_LPUART_ClearFlag_ORE(LPUART1);
+	LL_LPUART_EnableIT_RXNE(LPUART1);
+	return ok;
 }
