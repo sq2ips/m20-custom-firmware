@@ -145,9 +145,6 @@ void build_aprs_packet(void);
 #endif
 void main_loop(void);
 void DelayWithIWDG(uint16_t time);
-#if GPS_TYPE == 1
-void GpsAirborne(void);
-#endif
 
 #if DEBUG
 #ifdef __GNUC__
@@ -649,7 +646,6 @@ int main(void) {
 	// u-blox change mode to airborne
 	DelayWithIWDG(2000); // Wait for full GPS start
 	GpsAirborne();       // Send a command to GPS module to change to airborne mode.
-	DelayWithIWDG(100);
 #endif
 
 	// LED timer
@@ -1500,22 +1496,6 @@ void DelayWithIWDG(uint16_t time) {
 		LL_mDelay(10);
 	}
 }
-#if GPS_TYPE == 1
-void GpsAirborne(void) {
-	LL_LPUART_DisableIT_RXNE(LPUART1); // disable UART RX interrupt to not occure while mode change
-	for (uint8_t ih = 0; ih < 2; ih++) {
-		for (uint8_t ig = 0; ig < 44; ig++) {
-			while (!LL_LPUART_IsActiveFlag_TXE(LPUART1)) {
-			}
-			LL_LPUART_TransmitData8(LPUART1, GPS_airborne[ig]);
-		}
-		while (!LL_LPUART_IsActiveFlag_TC(LPUART1)) {
-		}
-		if (ih == 0) DelayWithIWDG(900);
-	}
-	LL_LPUART_EnableIT_RXNE(LPUART1); // reenable UART RX interrupt
-}
-#endif
 /* USER CODE END 4 */
 
 /**
