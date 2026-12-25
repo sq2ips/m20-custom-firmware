@@ -1,4 +1,6 @@
 #include "sstv.h"
+#include "adf.h"
+#include "config.h"
 #include "main.h"
 
 static const uint8_t sine_table[] = {
@@ -20,9 +22,6 @@ static const uint8_t sine_table[] = {
     24, 25, 26, 26, 27, 28, 29, 30, 31, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43, 44, 45, 46, 47, 49, 50, 51, 52, 54, 55,
     56, 57, 59, 60, 61, 63, 64, 66, 67, 68, 70, 71, 72, 74, 75, 77, 78, 80, 81, 83, 84, 86, 87, 88, 90, 91, 93, 95, 96,
     98, 99, 101, 102, 104, 105, 107, 108, 110, 111, 113, 115, 116, 118, 119, 121, 122, 124, 125};
-
-static uint sstv_pwm_pin_slice = 0;
-static uint sstv_pwm_channel = 0;
 
 volatile static uint32_t phase = 0;
 volatile static uint32_t phase_inc = SSTV_FT(1000);
@@ -149,7 +148,7 @@ static void sampling_thread(){
 }
 }
 
-static void phase_inc_handler(){
+void sstv_phase_inc_handler(){
     TIM21->CCR1 = sine_table[(uint16_t)((phase>>23) & 0x1FF)]; // use last 8 bits of phase for pwm value
 
     phase += phase_inc;

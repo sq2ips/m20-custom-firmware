@@ -60,7 +60,7 @@ const static float QRG_AFSK[] = {
 #define LED_RE_EANBLE 0      // re enable led after getting below certain altitude
 
 // Radio settings
-#define RF_BOOST 1 // RF booster enabled for transmissions about 15dB gain, but more power consumed - normally should be ON(1).
+#define RF_BOOST 0 // RF booster enabled for transmissions about 15dB gain, but more power consumed - normally should be ON(1).
 
 #define ADF_PPS_CORRECTION_ENABLE                                                                                                                    \
 	0 // Enable radio module frequency correction based on 1 PPS signal from GPS module. Requires wiring the 1PPS pin of GPS module to PB2.
@@ -96,7 +96,7 @@ const static float QRG_AFSK[] = {
 #define PV_ADC_R2 2 // Resistor value in ohm from PA0 to ground
 // These values should have zeros removed if possible, e.g. for resistors R1=1000ohm and R2=2000ohm PV_ADC_R1 = 1 and PV_ADC_R2 = 2.
 
-#define IWDG_ENABLE 1
+#define IWDG_ENABLE 0
 
 // Debug
 #define DEBUG 0

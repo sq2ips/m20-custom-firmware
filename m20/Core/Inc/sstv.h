@@ -3,6 +3,8 @@
 
 #include "main.h"
 
+#define SYSTEM_CLOCK 12000000
+
 #define SSTV_WAIT 50
 #define SSTV_DELAY 5000
 
@@ -13,8 +15,8 @@
 #define SSTV_PWM_CLKDIV 0 // PWM clock divider, we are already low on freq (sys clock is 12MHz)
 #define SSTV_PWM_WRAP 255 // PWM counter wrap value, must be max value of sine table
 
-#define SSTV_SAMPLE_RATE ((1200 * 16) * 0.93)
-#define SSTV_ALARM_TIME_MS (1000000/SSTV_SAMPLE_RATE)
+//#define SSTV_SAMPLE_RATE ((1200 * 16) * 0.93)
+#define SSTV_SAMPLE_RATE (SYSTEM_CLOCK/((SSTV_PWM_CLKDIV+1)*(SSTV_PWM_WRAP+1)))
 #define SSTV_PHASE_INC_1HZ (4294967295 / SSTV_SAMPLE_RATE) // phase_inc wrap value divided by phase increase interrupt rate gives a phase increase value for 1Hz
 
 #define SSTV_TIME_PER_SAMPLE (1000.0/SSTV_SAMPLE_RATE)
@@ -39,6 +41,7 @@ const static uint32_t SSTV_HEADER[] = {SSTV_FT(2300), 100,SSTV_FT(1500), 100, SS
 
 void start_sstv();
 void stop_sstv();
+void sstv_phase_inc_handler();
 extern bool sstv_running;
 
 #endif

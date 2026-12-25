@@ -33,6 +33,7 @@
 #if ADF_PPS_CORRECTION_ENABLE
 #include "adf.h"
 #endif
+#include "sstv.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -227,6 +228,7 @@ void TIM21_IRQHandler(void) {
 #if APRS_ENABLE
 		if (AFSK_Active) AFSK_timer_handler();
 #endif
+		if(sstv_running) sstv_phase_inc_handler();
 	}
 	/* USER CODE END TIM21_IRQn 0 */
 	/* USER CODE BEGIN TIM21_IRQn 1 */
