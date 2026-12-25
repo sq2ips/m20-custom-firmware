@@ -39,21 +39,10 @@ bool sstv_running = false;
 #define linear_map(x, in_min, in_max, out_min, out_max) ((x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min)
 
 static uint16_t dummy_buffer(uint32_t addr){
-/*    static uint8_t r = 0; // 0-31
-    static uint8_t g = 0; // 0-65
-    static uint8_t b = 0; // 0-31
+    uint32_t x = addr % 320;
+    uint32_t y = addr / 320;
 
-    if(r>=31){
-        r = 0;
-        g++;
-    }
-    if(g>=65){
-        g = 0;
-        b++
-    if(b>=31) b = 0;
-
-    return (uint16_t)((r & 0x1F)<<11 | (g & 0x3F)<<5 | (b & 0x1F));*/
-    return (uint16_t)(addr & 0xFFFF);
+    return (x & y) == 0 ? 0xFFFF : 0;
 }
 
 static void sampling_thread(){
@@ -154,6 +143,7 @@ void sstv_phase_inc_handler(){
     phase += phase_inc;
 
     sampling_thread();
+    //phase_inc = SSTV_FT(1000);
 }
 
 void start_sstv()

@@ -12,7 +12,7 @@
 // phase increase timer interrupt at 10MHz / F_SAMPLE???
 // core 1 sample handler loop
 
-#define SSTV_PWM_CLKDIV 0 // PWM clock divider, we are already low on freq (sys clock is 12MHz)
+#define SSTV_PWM_CLKDIV 1 // PWM clock divider, we are already low on freq (sys clock is 12MHz)
 #define SSTV_PWM_WRAP 255 // PWM counter wrap value, must be max value of sine table
 
 //#define SSTV_SAMPLE_RATE ((1200 * 16) * 0.93)
