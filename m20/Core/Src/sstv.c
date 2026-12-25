@@ -1,4 +1,5 @@
 #include "sstv.h"
+#include "main.h"
 
 static const uint8_t sine_table[] = {
     127, 129, 130, 132, 133, 135, 136, 138, 139, 141, 143, 144, 146, 147, 149, 150, 152, 153, 155, 156, 158, 159, 161, 163, 164, 166, 167, 168, 170,
@@ -35,8 +36,6 @@ static uint8_t vis_sr = SSTV_VIS_CODE;
 static uint8_t vis_parity;
 static uint8_t header_ptr = 0;
 bool sstv_running = false;
-
-static const uint8_t *buff = NULL;
 
 #define linear_map(x, in_min, in_max, out_min, out_max) ((x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min)
 
@@ -151,45 +150,42 @@ static void sampling_thread(){
 }
 
 static void phase_inc_handler(){
-    hw_clear_bits(&timer_hw->intr, 1u << SSTV_ALARM_NUM);
-
-    timer_hw->alarm[SSTV_ALARM_NUM] = (uint32_t) (timer_hw->timerawl + SSTV_ALARM_TIME_MS);
+    TIM21->CCR1 = sine_table[(uint16_t)((phase>>23) & 0x1FF)]; // use last 8 bits of phase for pwm value
 
     phase += phase_inc;
-
-    pwm_set_chan_level(sstv_pwm_pin_slice, PWM_CHAN_B, sine_table[(uint16_t)((phase>>23) & 0x1FF)]); // use last 8 bits of phase for pwm value
 
     sampling_thread();
 }
 
 void start_sstv()
 {
+    adf_RF_on(QRG_AFSK[0], AFSK_POWER); // turn on radio TX
     
-    gpio_set_function(RADIO_DIO2, GPIO_FUNC_PWM);
-    sstv_pwm_pin_slice = pwm_gpio_to_slice_num(RADIO_DIO2);
-    sstv_pwm_channel = pwm_gpio_to_channel(RADIO_DIO2);
-
-    pwm_set_clkdiv(sstv_pwm_pin_slice, SSTV_PWM_CLKDIV);
-    pwm_set_wrap(sstv_pwm_pin_slice, SSTV_PWM_WRAP);
-
-    pwm_set_chan_level(sstv_pwm_pin_slice, PWM_CHAN_B, 0);
-    pwm_set_counter(sstv_pwm_pin_slice, 0);
-
-    hw_set_bits(&timer_hw->inte, 1u << SSTV_ALARM_NUM);
-    irq_set_exclusive_handler(SSTV_ALARM_IRQ, phase_inc_handler);
-
-    timer_hw->alarm[SSTV_ALARM_NUM] = (uint32_t) (timer_hw->timerawl+SSTV_ALARM_TIME_MS);
-
+    // ADF module set deviation
+	adf_set_deviation(ADF_FSK_DEVIATION);
+    
     sstv_running = true;
     phase = 0;
     phase_inc = SSTV_FT(1000);
 
-    pwm_set_enabled(sstv_pwm_pin_slice, true);
-    irq_set_enabled(SSTV_ALARM_IRQ, true);
+	// TIM21 - PWM timer generating tones and sampling interrupts
+	TIM21->CR1 &= ~(TIM_CR1_CEN);  // Disable the TIM Counter
+	TIM21->PSC = SSTV_PWM_CLKDIV; // Set prescaler
+	TIM21->ARR = SSTV_PWM_WRAP; // Set autoreload
+	TIM21->CNT = 0;
+
+	TIM21->CCER |= LL_TIM_CHANNEL_CH1; // Set PWM channel
+	TIM21->CR1 |= TIM_CR1_CEN;         // enable timer again
+	TIM21->DIER |= TIM_DIER_UIE;       // Enable the interrupt
+
+
 }
 
 void stop_sstv()
 {
-    pwm_set_enabled(sstv_pwm_pin_slice, false);
-    irq_set_enabled(SSTV_ALARM_IRQ, false);
+	TIM21->CR1 &= ~(TIM_CR1_CEN);         // Disable the PWM counter
+	TIM21->DIER &= ~(TIM_DIER_UIE);       // Disable the interrupt
+	TIM21->CCER &= ~(LL_TIM_CHANNEL_CH1); // Reset PWM channel
+	adf_RF_off();                         // turn TX off
+	sstv_running = false;                  // turn off activty flag
 }
