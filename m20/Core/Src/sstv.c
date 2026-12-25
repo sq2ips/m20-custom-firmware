@@ -39,8 +39,8 @@ bool sstv_running = false;
 #define linear_map(x, in_min, in_max, out_min, out_max) ((x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min)
 
 static uint16_t dummy_buffer(uint32_t addr){
-    uint32_t x = addr % 320;
-    uint32_t y = addr / 320;
+    uint32_t x = (addr/2) % 320;
+    uint32_t y = (addr/2) / 320;
 
     return (x & y) == 0 ? 0xFFFF : 0;
 }
@@ -88,7 +88,7 @@ static void sampling_thread(){
                 sstv_next += SSTV_C_SYNC_TIME;
                 sstv_seq++;
             } else {
-                uint16_t rgb565 = dummy_buffer((raster_x+raster_y*SSTV_WIDTH));
+                uint16_t rgb565 = dummy_buffer(2*(raster_x+raster_y*SSTV_WIDTH));
                 uint8_t G = (rgb565 >> 5) & 0x3F; // 6 bits
                 G = (uint32_t)(G * 259 + 33) >> 6; // scale to 8 bits
                 int f = linear_map(G, 0, 255, 1500, 2300);
@@ -103,7 +103,7 @@ static void sampling_thread(){
                 sstv_next += SSTV_C_SYNC_TIME;
                 sstv_seq++;
             } else {
-                uint16_t rgb565 = dummy_buffer((raster_x+raster_y*SSTV_WIDTH));
+                uint16_t rgb565 = dummy_buffer(2*(raster_x+raster_y*SSTV_WIDTH));
                 uint8_t B =  rgb565 & 0x1F; // 5 bits
                 B = (uint32_t)(B * 527 + 23) >> 6; // scale to 8 bits
                 int f = linear_map(B, 0, 255, 1500, 2300);
@@ -124,7 +124,7 @@ static void sampling_thread(){
                     sstv_seq = 10;
                 }
             } else {
-                uint16_t rgb565 = dummy_buffer((raster_x+raster_y*SSTV_WIDTH));
+                uint16_t rgb565 = dummy_buffer(2*(raster_x+raster_y*SSTV_WIDTH));
                 uint8_t R = (rgb565 >> 11) & 0x1F; // 5 bits
                 R = (uint32_t)(R * 527 + 23) >> 6; // scale to 8 bits
                 int f = linear_map(R, 0, 255, 1500, 2300);
