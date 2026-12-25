@@ -111,7 +111,7 @@ char CodedBuffer[HORUS_CODED_BUFFER_SIZE > APRS_MAX_PACKET_LEN ? HORUS_CODED_BUF
 
 #elif APRS_ENABLE
 char CodedBuffer[APRS_MAX_PACKET_LEN];
-#else
+#elif HORUS_ENABLE
 char CodedBuffer[HORUS_CODED_BUFFER_SIZE];
 #endif
 uint8_t BufferLen;
