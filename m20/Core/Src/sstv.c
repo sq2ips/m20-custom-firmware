@@ -47,8 +47,7 @@ static uint16_t dummy_buffer(uint32_t addr){
 
 static void sampling_thread(){
     sstv_time += SSTV_TIME_PER_SAMPLE;
-    if(!sstv_running) stop_sstv();
-    else if(!(sstv_time < sstv_next)){
+    if(!(sstv_time < sstv_next)){
     switch (sstv_seq){
         case 0:
             sstv_time = 0; header_ptr = 0; vis_parity = 0;
@@ -116,7 +115,7 @@ static void sampling_thread(){
             if (raster_x == SSTV_WIDTH) {
                 raster_x = 0; raster_y++;
                 if(raster_y == SSTV_HEIGHT){
-                    sstv_running = false;
+                    stop_sstv();
                     sstv_seq = 0; phase_inc = 0; phase = 0;
                 } else {
                     phase_inc = SSTV_FT_SYNC;
