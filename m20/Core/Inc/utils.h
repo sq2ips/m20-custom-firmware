@@ -9,6 +9,9 @@
 
 #define PI 3.14159265358979323846f
 
+#define SINE_TABLE_SIZE 512
+extern const uint8_t sine_table[SINE_TABLE_SIZE];
+
 float Log(float x);
 int32_t Round(float number);
 uint32_t convert_buffer_to_uint32(const uint8_t* buffer, uint8_t size);

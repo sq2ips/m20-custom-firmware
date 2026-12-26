@@ -30,6 +30,9 @@
 #if APRS_ENABLE
 #include "afsk.h"
 #endif
+#if SSTV_ENABLE
+#include "sstv.h"
+#endif
 #if ADF_PPS_CORRECTION_ENABLE
 #include "adf.h"
 #endif
@@ -226,6 +229,9 @@ void TIM21_IRQHandler(void) {
 #endif
 #if APRS_ENABLE
 		if (AFSK_Active) AFSK_timer_handler();
+#endif
+#if SSTV_ENABLE
+		if(SSTV_Active) SSTV_timer_handler();
 #endif
 	}
 	/* USER CODE END TIM21_IRQn 0 */

@@ -28,6 +28,9 @@
 #include "afsk.h"
 #include "aprs.h"
 #endif
+#if SSTV_ENABLE
+#include "sstv.h"
+#endif
 #if LPS22_ENABLE
 #include "lps22hb.h"
 #endif
@@ -111,7 +114,7 @@ char CodedBuffer[HORUS_CODED_BUFFER_SIZE > APRS_MAX_PACKET_LEN ? HORUS_CODED_BUF
 
 #elif APRS_ENABLE
 char CodedBuffer[APRS_MAX_PACKET_LEN];
-#else
+#elif HORUS_ENABLE
 char CodedBuffer[HORUS_CODED_BUFFER_SIZE];
 #endif
 uint8_t BufferLen;
@@ -664,8 +667,8 @@ int main(void) {
 #endif
 
 	// main loop timer
-	LL_TIM_EnableCounter(TIM2);
-	LL_TIM_EnableIT_UPDATE(TIM2);
+	//LL_TIM_EnableCounter(TIM2);
+	//LL_TIM_EnableIT_UPDATE(TIM2);
 
 	/* Interrupt priorites:
 	 * TIM21 - modulation timer: 0
@@ -676,7 +679,7 @@ int main(void) {
 	 * SysTick: 3
 	 * TIM2 - main loop: 3
 	 */
-
+	SSTV_start_TX();
 	/* USER CODE END 2 */
 
 	/* Infinite loop */
