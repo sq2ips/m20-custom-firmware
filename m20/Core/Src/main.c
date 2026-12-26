@@ -11,8 +11,6 @@
 #include "config.h"
 #include "utils.h"
 
-#include "sstv.h"
-
 #if GPS_TYPE == 1
 #include "nmea.h"
 #elif GPS_TYPE == 2
@@ -29,6 +27,9 @@
 #if APRS_ENABLE
 #include "afsk.h"
 #include "aprs.h"
+#endif
+#if SSTV_ENABLE
+#include "sstv.h"
 #endif
 #if LPS22_ENABLE
 #include "lps22hb.h"
@@ -678,7 +679,7 @@ int main(void) {
 	 * SysTick: 3
 	 * TIM2 - main loop: 3
 	 */
-	start_sstv();
+	SSTV_start_TX();
 	/* USER CODE END 2 */
 
 	/* Infinite loop */

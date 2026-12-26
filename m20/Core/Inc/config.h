@@ -8,6 +8,13 @@
 
 #define TIME_PERIOD 12 // Time betwen starts of transmissions (in seconds) (must be more than 4+TX_PAUSE)
 
+#define SSTV_ENABLE 1
+
+const static float QRG_SSTV[] = {
+    435100000};
+
+#define SSTV_POWER 10
+
 // Horus Binary 4FSK mode (V2 or V3)
 #define HORUS_ENABLE 0 // 0 - disabled, 2 - V2, 3 - V3
 

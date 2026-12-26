@@ -15,13 +15,15 @@ static double sstv_next = 0;
 static uint8_t vis_sr = SSTV_VIS_CODE;
 static uint8_t vis_parity;
 static uint8_t header_ptr = 0;
-bool sstv_running = false;
+
+bool SSTV_Active = false;
+static uint8_t QRGCounter = 0;
 
 #define linear_map(x, in_min, in_max, out_min, out_max) ((x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min)
 
 static uint16_t dummy_buffer(uint32_t addr){
-    uint32_t x = (addr/2) % 320;
-    uint32_t y = (addr/2) / 320;
+    uint32_t x = (addr/2) % SSTV_WIDTH;
+    uint32_t y = (addr/2) / SSTV_WIDTH;
 
     return (x & y) == 0 ? 0xFFFF : 0;
 }
@@ -96,7 +98,7 @@ static void sampling_thread(){
             if (raster_x == SSTV_WIDTH) {
                 raster_x = 0; raster_y++;
                 if(raster_y == SSTV_HEIGHT){
-                    stop_sstv();
+                    SSTV_stop_TX();
                     sstv_seq = 0; phase_inc = 0; phase = 0;
                 } else {
                     phase_inc = SSTV_FT_SYNC;
@@ -117,7 +119,7 @@ static void sampling_thread(){
 }
 }
 
-void sstv_phase_inc_handler(){
+void SSTV_timer_handler(){
     TIM21->CCR1 = sine_table[(uint16_t)((phase>>23) & 0x1FF)]; // use last 8 bits of phase for pwm value
 
     phase += phase_inc;
@@ -126,14 +128,15 @@ void sstv_phase_inc_handler(){
     //phase_inc = SSTV_FT(1000);
 }
 
-void start_sstv()
+void SSTV_start_TX()
 {
-    adf_RF_on(QRG_AFSK[0], AFSK_POWER); // turn on radio TX
-    
+    adf_RF_on(QRG_SSTV[QRGCounter++], SSTV_POWER); // turn on radio TX
+    if (QRGCounter >= sizeof(QRG_SSTV) / sizeof(QRG_SSTV[0])) QRGCounter = 0;
+
     // ADF module set deviation
 	adf_set_deviation(ADF_FSK_DEVIATION);
     
-    sstv_running = true;
+    SSTV_Active = true;
     phase = 0;
     phase_inc = SSTV_FT(1000);
 
@@ -150,11 +153,11 @@ void start_sstv()
 
 }
 
-void stop_sstv()
+void SSTV_stop_TX()
 {
 	TIM21->CR1 &= ~(TIM_CR1_CEN);         // Disable the PWM counter
 	TIM21->DIER &= ~(TIM_DIER_UIE);       // Disable the interrupt
 	TIM21->CCER &= ~(LL_TIM_CHANNEL_CH1); // Reset PWM channel
 	adf_RF_off();                         // turn TX off
-	sstv_running = false;                  // turn off activty flag
+	SSTV_Active = false;                  // turn off activty flag
 }
